@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laila's Dynamic Garden</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #f4f7f6;
+            --grass: #91b36a;
+            --accent: #ff85a1;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #444;
+            padding-bottom: 100px;
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; font-size: 3.5rem; color: var(--accent); margin: 20px 0 5px 0; }
+        .sub-title { font-size: 1.1rem; color: #888; font-weight: 600; margin-bottom: 20px; background: white; padding: 5px 20px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        
+        .main-container { display: flex; gap: 40px; padding: 20px; flex-wrap: wrap; justify-content: center; align-items: center; }
+
+        #garden-area {
+            position: relative; 
+            width: 500px; 
+            height: 500px;
+            background: radial-gradient(circle at 50% 30%, #ffffff 0%, #ffffff 40%, var(--grass) 85%, #7a9a56 100%);
+            border-radius: 50%;
+            border: 15px solid white; 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.15), inset 0 -20px 50px rgba(0,0,0,0.1);
+            overflow: hidden; 
+            cursor: pointer;
+        }
+
+        .planted-flower { 
+            position: absolute; 
+            transform: translate(-50%, -50%); 
+            pointer-events: none; 
+            animation: bloom 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+        }
+
+        @keyframes bloom { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-50%, -50%) scale(1); } }
+
+        .drawing-panel { background: white; padding: 25px; border-radius: 35px; width: 260px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.07); }
+        #drawCanvas { background: #fff; border: 2px solid #f0f0f0; border-radius: 20px; touch-action: none; }
+        
+        .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 15px 0; }
+        .color-btn { width: 35px; height: 35px; border-radius: 50%; border: 3px solid white; cursor: pointer; transition: 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .color-btn.active { transform: scale(1.2); border-color: #444; }
+
+        button { width: 100%; padding: 14px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; }
+        #plant-btn { background: var(--accent); color: white; margin-top: 10px; }
+
+        .month-section { width: 90%; max-width: 900px; margin-top: 40px; background: white; padding: 25px; border-radius: 30px; box-shadow: 0 5px 25px rgba(0,0,0,0.03); border-left: 10px solid var(--accent); }
+        .month-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #eee; padding-bottom: 15px; margin-bottom: 20px; }
+        
+        .stats-box { background: #fffcfd; padding: 18px; border-radius: 20px; margin-bottom: 25px; border: 1px solid #ffeef2; }
+        .stat-msg { font-style: italic; color: var(--accent); margin-top: 10px; font-weight: 600; font-family: 'Dancing Script', cursive; font-size: 1.4rem; }
+
+        .flower-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 20px; }
+        .flower-card { background: #ffffff; padding: 12px; border-radius: 18px; text-align: center; border: 1px solid #f5f5f5; }
+        .flower-card img { width: 100%; border-radius: 12px; }
+
+        #bird-pop { 
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            background: white; padding: 30px; border-radius: 30px; box-shadow: 0 30px 80px rgba(0,0,0,0.2);
+            z-index: 1000; text-align: center; width: 300px; border: 3px solid var(--accent); transition: 0.5s;
+        }
+        #bird-pop.show { transform: translate(-50%, -50%) scale(1); }
+    </style>
+</head>
+<body>
+
+<h1>Laila's Garden Journal</h1>
+<div class="sub-title" id="header-status">JOURNAL STARTED: FEB 5th</div>
+
+<div class="main-container">
+    <div id="garden-area" onclick="handleGardenClick(event)"></div>
+
+    <div class="drawing-panel">
+        <canvas id="drawCanvas" width="200" height="200"></canvas>
+        <div class="palette">
+            <div class="color-btn active" style="background: #ed7899;" onclick="changeColor('#ed7899', 'Happy', this)"></div>
+            <div class="color-btn" style="background: #f1c40f;" onclick="changeColor('#f1c40f', 'Sad', this)"></div>
+            <div class="color-btn" style="background: #27ae60;" onclick="changeColor('#27ae60', 'Thankful', this)"></div>
+            <div class="color-btn" style="background: #3498db;" onclick="changeColor('#3498db', 'Lonely', this)"></div>
+            <div class="color-btn" style="background: #e67e22;" onclick="changeColor('#e67e22', 'Anxiety', this)"></div>
+            <div class="color-btn" style="background: #e74c3c;" onclick="changeColor('#e74c3c', 'Angry', this)"></div>
+            <div class="color-btn" style="background: #8d6e63;" onclick="changeColor('#8d6e63', 'Neutral', this)"></div>
+            <button onclick="clearCanvas()" style="font-size: 10px; height: 35px; background: #f8f8f8;">Hapus</button>
+        </div>
+        <button id="plant-btn" onclick="prepare()">Tanam Bunga ✨</button>
+    </div>
+</div>
+
+<div id="journal-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+
+<div id="bird-pop">
+    <div style="font-size: 50px;">🐦</div>
+    <p id="pop-text" style="font-size: 1.1rem; color: #555; margin: 20px 0; font-weight: 600;"></p>
+    <button onclick="closePop()" style="background: var(--accent); color: white;">Amin!</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    const garden = document.getElementById('garden-area');
+    let isDrawing = false;
+    let currentColor = '#ed7899';
+    let currentEmotion = 'Happy';
+    let isReady = false;
+
+    let journalData = JSON.parse(localStorage.getItem('lailaJournal_FinalTimeline')) || [];
+    const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    // DATABASE 30 KALIMAT PER EMOSI
+    const birdQuotes = {
+        Happy: [
+            "Senyummu hari ini bikin matahari minder, Laila!", "Bahagia terus ya, kamu cantik kalau ketawa.", "Energi positifmu nular sampai ke Birdie!", "Hari ini indah banget, seindah hati Laila.", "Terima kasih sudah memilih bahagia hari ini!", 
+            "Laila, kamu berhak mendapatkan semua tawa di dunia.", "Bunga di taman ini mekar lebih cepat karena kamu happy!", "Tetaplah bercahaya seperti ini ya, sayang.", "Dunia jadi tempat yang lebih baik karena senyummu.", "Laila hebat sudah merayakan hari ini dengan ceria!",
+            "Birdie ikut menari liat kamu senang!", "Semoga besok tawamu makin renyah ya.", "Keep shining, Laila yang luar biasa!", "Hati yang gembira adalah obat yang paling manjur.", "Kamu adalah pelangi di taman rahasia ini.",
+            "Jangan lupa simpan memori indah ini di hatimu.", "Bahagia itu sederhana, sesederhana melihatmu tersenyum.", "Teruslah jadi versi terbaik dirimu yang ceria!", "Kamu mempesona hari ini!", "Semesta sedang memelukmu dengan kegembiraan.",
+            "Laila, kamu itu sumber inspirasi Birdie!", "Tertawalah sampai matamu membentuk bulan sabit.", "Hari ini milikmu, nikmati setiap detiknya!", "Kamu sangat berharga saat sedang bahagia.", "Jangan biarkan apapun memadamkan apimu!",
+            "Taman ini bangga punya pemilik sepertimu.", "Terima kasih sudah berbagi keceriaan hari ini.", "Kamu juara dalam menciptakan kebahagiaan!", "Senyummu adalah pemandangan favorit Birdie.", "Sehat dan bahagia selalu ya, Laila!"
+        ],
+        Sad: [
+            "Gapapa nangis, awan pun butuh hujan untuk bersih.", "Birdie di sini, temenin kamu lewatin mendung ini.", "Kamu nggak sendirian, Laila. Birdie peluk ya.", "Besok matahari pasti terbit lagi, sabar ya sayang.", "Istirahat dulu jiwanya, kamu sudah hebat hari ini.",
+            "Laila, kamu boleh rapuh sebentar kok.", "Air matamu adalah cara hati bicara.", "Pelan-pelan ya, jangan dipaksa untuk cepat sembuh.", "Birdie jaga kamu dari sini, tenang ya.", "Kamu tetap berharga meski sedang tidak baik-baik saja.",
+            "Hati yang lelah butuh waktu untuk bernapas.", "Jangan terlalu keras pada dirimu sendiri, Laila.", "Sedih itu valid, jangan dilarang ya.", "Birdie bakal dengerin semua keluh kesahmu.", "Semua ini akan berlalu, percayalah.",
+            "Kamu tetap cantik meski matamu sembab.", "Yuk, tarik napas... Birdie ada di bahumu.", "Dunia mungkin berat, tapi kamu lebih kuat.", "Tidur yang nyenyak ya, besok kita coba lagi.", "Laila, kamu itu pejuang yang luar biasa.",
+            "Nggak apa-apa kalau hari ini belum sanggup senyum.", "Bunga butuh waktu untuk mekar kembali setelah badai.", "Birdie bawakan ketenangan buat hatimu.", "Kamu aman di taman rahasia ini.", "Jangan lupa, kamu sangat dicintai.",
+            "Waktu akan bantu sembuhkan lukamu pelan-pelan.", "Birdie nggak akan pergi sampai kamu merasa tenang.", "Kamu tetap permata di mata Birdie.", "Satu langkah kecil pun sudah cukup untuk hari ini.", "Semangat ya, pelukan jauh dari Birdie!"
+        ],
+        Thankful: [
+            "Rasa syukurmu bikin taman ini makin subur, Laila!", "Kamu baik banget selalu melihat sisi terang.", "Terima kasih sudah menghargai hal-hal kecil hari ini.", "Hati yang bersyukur adalah magnet keajaiban.", "Laila, ketulusanmu itu langka banget.",
+            "Semesta suka orang yang tahu berterima kasih sepertimu.", "Rasa syukurmu adalah melodi paling indah.", "Teruslah rendah hati ya, Laila sayang.", "Kamu mengajarkan Birdie arti kebahagiaan sejati.", "Dunia butuh lebih banyak jiwa sepertimu.",
+            "Syukurmu hari ini akan jadi berkah besok.", "Kamu membuat segalanya terasa lebih bermakna.", "Laila, kamu itu berkah bagi orang di sekitarmu.", "Terima kasih sudah jadi pribadi yang hangat.", "Kebahagiaan dimulai dari rasa cukup di hati.",
+            "Birdie bangga liat kamu menghargai hidup.", "Taman ini makin berkilau karena rasa syukurmu.", "Kamu hebat bisa melihat emas di balik lumpur.", "Stay humble and kind, Laila cantik.", "Bersyukur adalah kunci ketenangan jiwamu.",
+            "Semoga hal baik terus datang padamu.", "Kamu layak mendapatkan semua berkah ini.", "Terima kasih sudah menjaga hati tetap bersih.", "Laila, kamu adalah pengingat kebaikan semesta.", "Teruslah menebar energi positif ini ya.",
+            "Jiwa yang bersyukur nggak akan pernah kekurangan.", "Kamu membuat Birdie merasa beruntung mengenalmu.", "Hari ini jadi indah karena perspektifmu.", "Stay grateful, Laila yang luar biasa!", "Terima kasih sudah bersyukur hari ini."
+        ],
+        Anxiety: [
+            "Tarik napas... buang... kamu aman di sini, Laila.", "Pikiran buruk itu cuma awan lewat, abaikan saja ya.", "Kamu nggak harus selesaikan semuanya hari ini.", "Pelan-pelan ya, satu langkah satu waktu.", "Birdie jagain kamu, jangan takut ya.",
+            "Fokus ke napasmu, rasakan kehadiran Birdie.", "Kamu lebih kuat dari rasa cemasmu sendiri.", "Dunia nggak akan runtuh kalau kamu istirahat.", "Everything's gonna be okay, Laila.", "Jangan dengerin suara-suara yang nakutin kamu.",
+            "Kamu sudah melakukan yang terbaik, tenang ya.", "Napas lagi... kamu terlindungi di taman ini.", "Cemas itu manusiawi, tapi jangan biarkan dia menang.", "Birdie di sini, pegang sayap Birdie kalau takut.", "Tutup matamu sebentar, rasakan kedamaian ini.",
+            "Kamu hebat sudah bertahan sampai detik ini.", "Jangan pikirkan esok, fokus ke saat ini saja.", "Laila, kamu itu berani, kamu bisa lewati ini.", "Kekhawatiran nggak akan mengubah masa depan.", "Yuk, dengerin suara angin, abaikan gelisahmu.",
+            "Tenangkan jiwamu, minumlah air hangat ya.", "Kamu aman, kamu disayangi, kamu dijaga.", "Berhenti sejenak, jangan dipaksakan ya sayang.", "Birdie bakal temenin sampai deg-degannya hilang.", "Kamu nggak sendirian hadapi ini kok.",
+            "Ingat, badai pasti punya titik henti.", "Percayalah pada prosesmu sendiri, Laila.", "Kamu jauh lebih tangguh dari yang kamu duga.", "Deep breath... relax your shoulders...", "Birdie peluk erat biar cemasnya pergi."
+        ],
+        Lonely: [
+            "Birdie di sini temenin kamu, Laila nggak sendiri.", "Kadang sepi itu cara kita kenal diri sendiri.", "Di taman ini, kamu selalu punya Birdie.", "Kamu itu berharga, meskipun dunia terasa sunyi.", "Laila, jangan lupa peluk dirimu sendiri ya.",
+            "Sepi bukan berarti tak dicintai, ingat itu.", "Birdie bakal nyanyi terus buat kamu hari ini.", "Kamu itu pusat dari taman rahasia ini.", "Jangan menutup diri terlalu rapat ya sayang.", "Ada banyak cinta yang nunggu kamu di luar sana.",
+            "Kamu teman favorit Birdie sepanjang masa!", "Curhat aja ke Birdie, Birdie dengerin kok.", "Dunia mungkin berisik, tapi di sini tenang buatmu.", "Kamu nggak pernah sendirian dalam doa Birdie.", "Mari kita cari tawa kecil hari ini, Laila.",
+            "Laila, kamu itu spesial, jangan merasa terasing ya.", "Ingat kenangan indah kita di taman ini.", "Birdie ada di pundakmu, rasakan hangatnya.", "Jangan biarkan sepi mencuri semangatmu.", "Kamu bagian penting dari semesta ini.",
+            "Besok kita ajak kupu-kupu main bareng ya!", "Tetaplah jadi Laila yang kuat meski sunyi.", "Kamu punya hati yang luas buat ditempati cinta.", "Birdie nggak akan pergi, janji!", "Yuk, kita hias taman ini biar nggak sepi lagi.",
+            "Sapa dirimu di cermin dan katakan: 'Aku hebat'.", "Kesepian ini cuma sementara, percaya deh.", "Kamu pantas mendapatkan teman yang tulus.", "Stay strong, Laila kesayangan Birdie.", "Peluk jauh dari dahan pohon buatmu!"
+        ],
+        Angry: [
+            "Keluarkan aja keselnya, Birdie dengerin kok.", "Marah itu manusiawi, naga kecilmu lagi bangun ya?", "Tarik napas dalam, jangan biarkan api bakar hatimu.", "Kamu tetap cantik meski sedang cemberut, Laila.", "Besok hari baru, jangan bawa marahmu tidur ya.",
+            "Lepaskan kepalan tanganmu, rileks ya sayang.", "Kamu berhak kesal, tapi jangan lupa maafkan keadaan.", "Dunia emang kadang nggak adil, sabar ya.", "Birdie temenin sampai emosinya reda.", "Jangan bilang hal yang bikin kamu nyesel nanti.",
+            "Yuk, dinginkan hati dengan segelas air.", "Kamu hebat bisa jujur sama perasaanmu sendiri.", "Amarah itu energi, pakai buat hal positif ya.", "Birdie terbang agak jauh dulu biar kamu tenang.", "Sabar ya Laila, kamu jauh lebih bijak dari ini.",
+            "Jangan biarkan marah mencuri damaimu.", "Hitung sampai sepuluh... satu... dua...", "Kamu tetap jagoan Birdie meski lagi emosi.", "Tarik napas... buang rasa kesalnya pelan-pelan.", "Semua masalah pasti ada jalan keluarnya.",
+            "Laila, kamu itu lembut hatinya, jangan jadi keras ya.", "Oleskan senyum tipis, biar marahnya minder.", "Hargai dirimu dengan tidak terlalu lama marah.", "Kamu kuat karena bisa mengontrol emosimu.", "Stay calm, Laila yang luar biasa.",
+            "Jangan lupa tarik napas yang panjang ya.", "Birdie bawakan angin sejuk buat hatimu.", "Kamu pemenangnya kalau bisa tetap tenang.", "Selesaikan masalah dengan kepala dingin ya.", "Birdie sayang kamu, jangan marah terus ya."
+        ]
+    };
+
+    ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.strokeStyle = currentColor;
+    canvas.onmousedown = () => { isDrawing = true; ctx.beginPath(); };
+    canvas.onmousemove = (e) => {
+        if(!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        ctx.stroke();
+    };
+    window.onmouseup = () => isDrawing = false;
+
+    function changeColor(c, emo, btn) {
+        currentColor = c; ctx.strokeStyle = c;
+        if(emo !== 'Neutral') currentEmotion = emo;
+        document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function clearCanvas() { ctx.clearRect(0, 0, 200, 200); }
+    function prepare() { isReady = true; document.getElementById('plant-btn').innerText = "Klik di Taman!"; }
+
+    function handleGardenClick(e) {
+        if(!isReady) return;
+        const rect = garden.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const img = canvas.toDataURL();
+        
+        let startBase = new Date(2026, 1, 5); 
+        let entryDate = new Date(startBase);
+        entryDate.setDate(startBase.getDate() + journalData.length);
+
+        const entry = {
+            img, x, y, 
+            emotion: currentEmotion,
+            month: monthNames[entryDate.getMonth()],
+            year: entryDate.getFullYear(),
+            dayLabel: 5 + journalData.length,
+            dateLabel: entryDate.getDate() + " " + monthNames[entryDate.getMonth()]
+        };
+
+        journalData.push(entry);
+        localStorage.setItem('lailaJournal_FinalTimeline', JSON.stringify(journalData));
+
+        drawOnGarden(img, x, y);
+        renderJournal();
+        updateHeader();
+        showBird(currentEmotion);
+
+        isReady = false;
+        document.getElementById('plant-btn').innerText = "Tanam Bunga ✨";
+        clearCanvas();
+    }
+
+    function updateHeader() {
+        if(journalData.length > 0) {
+            let last = journalData[journalData.length - 1];
+            document.getElementById('header-status').innerText = "LAST: DAY " + last.dayLabel + " (" + last.dateLabel + ")";
+        }
+    }
+
+    function drawOnGarden(imgSrc, x, y) {
+        const el = document.createElement('img');
+        el.src = imgSrc; el.className = 'planted-flower';
+        el.style.width = '70px'; el.style.left = x + 'px'; el.style.top = y + 'px';
+        garden.appendChild(el);
+    }
+
+    function renderJournal() {
+        const container = document.getElementById('journal-container');
+        container.innerHTML = '';
+        const groups = {};
+        journalData.forEach(item => {
+            const key = `${item.month} ${item.year}`;
+            if(!groups[key]) groups[key] = [];
+            groups[key].push(item);
+        });
+
+        Object.keys(groups).forEach(monthKey => {
+            const items = groups[monthKey];
+            const section = document.createElement('div');
+            section.className = 'month-section';
+            section.innerHTML = `
+                <div class="month-header">
+                    <div style="font-family: 'Playfair Display', serif; font-size: 1.8rem;">${monthKey}</div>
+                    <div style="font-size: 12px; color: #999;">${items.length} Kenangan</div>
+                </div>
+                <div class="flower-grid">
+                    ${items.map(it => `
+                        <div class="flower-card">
+                            <img src="${it.img}">
+                            <div style="font-size: 10px; font-weight: 700; color: var(--accent); margin-top:5px;">DAY ${it.dayLabel}</div>
+                            <div style="font-size: 9px; color: #ccc;">${it.dateLabel}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            container.prepend(section);
+        });
+    }
+
+    function showBird(emo) {
+        // AMBIL KALIMAT ACAK DARI 30 OPSI
+        const quotes = birdQuotes[emo];
+        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+        
+        document.getElementById('pop-text').innerText = randomQuote;
+        document.getElementById('bird-pop').classList.add('show');
+    }
+    function closePop() { document.getElementById('bird-pop').classList.remove('show'); }
+</script>
+</body>
+</html>
