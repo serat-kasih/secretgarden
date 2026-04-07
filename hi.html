@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laila's Garden - Feb 5 Timeline</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #fffcf0;
+            --grass: #91b36a;
+            --accent: #ff85a1;
+        }
+
+        body {
+            background-color: var(--bg);
+            font-family: 'Quicksand', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #444;
+            padding-bottom: 100px;
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; font-size: 3.5rem; color: var(--accent); margin: 20px 0 5px 0; }
+        .sub-title { font-size: 1.1rem; color: #888; font-weight: 600; margin-bottom: 20px; background: white; padding: 5px 20px; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        
+        .main-container { display: flex; gap: 30px; padding: 20px; flex-wrap: wrap; justify-content: center; }
+
+        #garden-area {
+            position: relative; width: 550px; height: 400px;
+            background: var(--grass); border-radius: 50px;
+            border: 10px solid white; box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            overflow: hidden; cursor: pointer;
+        }
+
+        .planted-flower { position: absolute; transform: translate(-50%, -50%); pointer-events: none; animation: bloom 0.5s ease-out; }
+        @keyframes bloom { 0% { transform: translate(-50%, -50%) scale(0); } 100% { transform: translate(-50%, -50%) scale(1); } }
+
+        .drawing-panel { background: white; padding: 20px; border-radius: 30px; width: 260px; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        #drawCanvas { background: #fff; border: 2px solid #f9f9f9; border-radius: 15px; touch-action: none; }
+        
+        .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 15px 0; }
+        .color-btn { width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; cursor: pointer; transition: 0.2s; }
+        .color-btn.active { transform: scale(1.2); border-color: #444; }
+
+        button { width: 100%; padding: 12px; border-radius: 50px; border: none; font-weight: 600; cursor: pointer; }
+        #plant-btn { background: var(--accent); color: white; margin-top: 10px; }
+
+        .month-section { width: 90%; max-width: 900px; margin-top: 40px; background: white; padding: 25px; border-radius: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); border-left: 8px solid var(--accent); }
+        .month-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px dashed #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        .month-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: #555; }
+        
+        .stats-box { background: #fff9fb; padding: 15px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #ffeef2; font-size: 0.9rem; line-height: 1.6; }
+        .stat-line { display: inline-block; margin-right: 15px; padding: 2px 8px; border-radius: 10px; background: white; border: 1px solid #eee; }
+        .stat-msg { font-style: italic; color: var(--accent); margin-top: 10px; font-weight: 600; font-family: 'Dancing Script', cursive; font-size: 1.4rem; }
+
+        .flower-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px; }
+        .flower-card { background: #fdfdfd; padding: 8px; border-radius: 12px; text-align: center; border: 1px solid #f0f0f0; }
+        .flower-card img { width: 100%; border-radius: 8px; }
+
+        #bird-pop { 
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            background: white; padding: 30px; border-radius: 25px; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            z-index: 1000; text-align: center; width: 280px; border: 2px solid var(--accent); transition: 0.4s;
+        }
+        #bird-pop.show { transform: translate(-50%, -50%) scale(1); }
+    </style>
+</head>
+<body>
+
+<h1>Laila's Garden Journal</h1>
+<div class="sub-title" id="header-status">JOURNAL STARTED: FEB 5th</div>
+
+<div class="main-container">
+    <div id="garden-area" onclick="handleGardenClick(event)"></div>
+
+    <div class="drawing-panel">
+        <canvas id="drawCanvas" width="200" height="200"></canvas>
+        <div class="palette">
+            <div class="color-btn active" style="background: #ed7899;" onclick="changeColor('#ed7899', 'Happy', this)"></div>
+            <div class="color-btn" style="background: #f1c40f;" onclick="changeColor('#f1c40f', 'Sad', this)"></div>
+            <div class="color-btn" style="background: #27ae60;" onclick="changeColor('#27ae60', 'Thankful', this)"></div>
+            <div class="color-btn" style="background: #3498db;" onclick="changeColor('#3498db', 'Lonely', this)"></div>
+            <div class="color-btn" style="background: #e67e22;" onclick="changeColor('#e67e22', 'Anxiety', this)"></div>
+            <div class="color-btn" style="background: #e74c3c;" onclick="changeColor('#e74c3c', 'Angry', this)"></div>
+            <div class="color-btn" style="background: #8d6e63;" onclick="changeColor('#8d6e63', 'Neutral', this)"></div>
+            <button onclick="clearCanvas()" style="font-size: 10px; height: 32px; padding: 0; background: #eee;">Hapus</button>
+        </div>
+        <button id="plant-btn" onclick="prepare()">Tanam Bunga ✨</button>
+    </div>
+</div>
+
+<div id="journal-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+
+<div id="bird-pop">
+    <div style="font-size: 40px;">🐦✉️</div>
+    <p id="pop-text"></p>
+    <button onclick="closePop()" style="background: var(--accent); color: white;">Amin!</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    const garden = document.getElementById('garden-area');
+    
+    let isDrawing = false;
+    let currentColor = '#ed7899';
+    let currentEmotion = 'Happy';
+    let isReady = false;
+
+    // Database
+    let journalData = JSON.parse(localStorage.getItem('lailaJournal_FinalTimeline')) || [];
+
+    const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    window.onload = () => {
+        renderJournal();
+        journalData.forEach(f => drawOnGarden(f.img, f.x, f.y));
+        updateHeader();
+    };
+
+    ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = currentColor;
+    canvas.onmousedown = () => { isDrawing = true; ctx.beginPath(); };
+    canvas.onmousemove = (e) => {
+        if(!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        ctx.stroke();
+    };
+    window.onmouseup = () => isDrawing = false;
+
+    function changeColor(c, emo, btn) {
+        currentColor = c; ctx.strokeStyle = c;
+        if(emo !== 'Neutral') currentEmotion = emo;
+        document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function clearCanvas() { ctx.clearRect(0, 0, 200, 200); }
+    function prepare() { isReady = true; document.getElementById('plant-btn').innerText = "Klik di Taman!"; }
+
+    function handleGardenClick(e) {
+        if(!isReady) return;
+        const rect = garden.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const img = canvas.toDataURL();
+        
+        // Logika: Mulai Day 5 (Feb 5). Setiap nanam bunga, tambah 1 hari.
+        let startBase = new Date(2026, 1, 5); // 5 Feb
+        let currentDayNum = 5 + journalData.length;
+        
+        // Hitung tanggal aslinya berdasarkan Day
+        let entryDate = new Date(startBase);
+        entryDate.setDate(startBase.getDate() + journalData.length);
+
+        const entry = {
+            img, x, y, 
+            emotion: currentEmotion,
+            month: monthNames[entryDate.getMonth()],
+            year: entryDate.getFullYear(),
+            dayLabel: currentDayNum,
+            dateLabel: entryDate.getDate() + " " + monthNames[entryDate.getMonth()]
+        };
+
+        journalData.push(entry);
+        localStorage.setItem('lailaJournal_FinalTimeline', JSON.stringify(journalData));
+
+        drawOnGarden(img, x, y);
+        renderJournal();
+        updateHeader();
+        showBird(currentEmotion);
+
+        isReady = false;
+        document.getElementById('plant-btn').innerText = "Tanam Bunga ✨";
+        clearCanvas();
+    }
+
+    function updateHeader() {
+        if(journalData.length > 0) {
+            let last = journalData[journalData.length - 1];
+            document.getElementById('header-status').innerText = "LAST: DAY " + last.dayLabel + " (" + last.dateLabel + ")";
+        }
+    }
+
+    function drawOnGarden(imgSrc, x, y) {
+        const el = document.createElement('img');
+        el.src = imgSrc; el.className = 'planted-flower';
+        el.style.width = '65px'; el.style.left = x + 'px'; el.style.top = y + 'px';
+        garden.appendChild(el);
+    }
+
+    function renderJournal() {
+        const container = document.getElementById('journal-container');
+        container.innerHTML = '';
+
+        const groups = {};
+        journalData.forEach(item => {
+            const key = `${item.month} ${item.year}`;
+            if(!groups[key]) groups[key] = [];
+            groups[key].push(item);
+        });
+
+        Object.keys(groups).forEach(monthKey => {
+            const items = groups[monthKey];
+            const stats = calculateStats(items);
+            
+            const section = document.createElement('div');
+            section.className = 'month-section';
+            section.innerHTML = `
+                <div class="month-header">
+                    <div class="month-title">${monthKey}</div>
+                    <div style="font-size: 12px; color: #999;">${items.length} Kenangan</div>
+                </div>
+                <div class="stats-box">
+                    <strong>Statistik Suasana Hati:</strong><br>
+                    ${stats.summary}
+                    <div class="stat-msg">${stats.message}</div>
+                </div>
+                <div class="flower-grid">
+                    ${items.map((it) => `
+                        <div class="flower-card">
+                            <img src="${it.img}">
+                            <div style="font-size: 10px; font-weight: 600; color: var(--accent); margin-top:5px;">DAY ${it.dayLabel}</div>
+                            <div style="font-size: 9px; color: #ccc;">${it.dateLabel}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            container.prepend(section);
+        });
+    }
+
+    function calculateStats(items) {
+        const counts = {};
+        items.forEach(it => counts[it.emotion] = (counts[it.emotion] || 0) + 1);
+        let summaryHtml = "";
+        let maxEmo = '';
+        let maxVal = 0;
+
+        for (const emo in counts) {
+            const percent = Math.round((counts[emo] / items.length) * 100);
+            summaryHtml += `<span class="stat-line">${emo}: <b>${percent}%</b></span>`;
+            if(counts[emo] > maxVal) { maxVal = counts[emo]; maxEmo = emo; }
+        }
+
+        const messages = {
+            Happy: "Terima kasih Laila sudah memberi banyak warna di kehidupanmu! Pertahankan terus ya jadi Laila yang happy dan cantik. Cantik kan kalau kayak gini? Semoga bulan depan lebih banyak kebahagiaan lagi. Fighting! ✨",
+            Sad: "Bulan ini agak mendung ya? Gapapa Laila, bunga pun butuh hujan untuk mekar. Kamu hebat sudah bertahan! Birdie bakal nemenin kamu terus. Semangat sayang! 🌸",
+            Thankful: "Duh, Laila baik banget! Rasa syukurmu bikin taman ini makin indah. Terus jadi orang yang rendah hati ya, semesta sayang kamu! 🌿",
+            Anxiety: "Napas dulu pelan-pelan... Kamu sudah melakukan yang terbaik. Bulan depan kita coba lebih tenang ya? Kamu aman di sini. Hugs! 🤗",
+            Lonely: "Laila nggak sendirian kok, ada taman rahasia ini dan birdie yang selalu nungguin kamu. Yuk, bulan depan kita cari lebih banyak tawa! 🐦",
+            Angry: "Naga kecil Laila lagi keluar ya bulan ini? Gapapa, emosi itu valid. You're still beautiful! 🔥"
+        };
+
+        return { summary: summaryHtml, message: messages[maxEmo] || "Tamanmu semakin berwarna, Laila!" };
+    }
+
+    function showBird(emo) {
+        const msgs = {
+            Happy: "Birdie ikut seneng liat kamu senyum!", Sad: "Birdie peluk dulu ya Laila..",
+            Thankful: "Syukurnya Laila bikin taman makin cantik!", Lonely: "Birdie ada di sini temenin kamu.",
+            Anxiety: "Tarik napas... buang... kamu aman.", Angry: "Sabar ya Laila sayang."
+        };
+        document.getElementById('pop-text').innerText = msgs[emo];
+        document.getElementById('bird-pop').classList.add('show');
+    }
+    function closePop() { document.getElementById('bird-pop').classList.remove('show'); }
+</script>
+</body>
+</html>
